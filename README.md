@@ -1,30 +1,42 @@
-# Discord Console — v2 arayüz ve entegrasyon başlangıcı
+# Discord Console — OAuth2 ilk canlı bağlantı paketi
 
-Bu paket, mevcut koyu Discord Console tasarımını koruyan etkileşimli web arayüzü güncellemesidir.
+Bu paket, Vercel üzerinde Discord OAuth2 Authorization Code akışını ve oturum açan kullanıcının yönetme yetkisi bulunan sunucularının listesini etkinleştirir.
 
-## Bu sürümde
-- Örnek FiveM Roleplay / Community / Novain Hub sunucuları kaldırıldı.
-- Gerçek Discord sunucusu verisi yokken boş/bağlantı bekleyen durum gösterilir.
-- Genel Bakış, Moderasyon, Müzik Botu, Bot Yönetimi, Ses Analiz Sistemi ve Ayarlar arasında gezinme bulunur.
-- Sunucu ekleme ve Discord OAuth2 bağlantı akışları için açıklamalı arayüzler eklendi.
-- Bot ekleme taslakları, bot detayları ve Voice Insight onay akışı arayüzü eklendi.
-- Mobil uyumlu yönetim kartları ve modal pencereler eklendi.
+## Bu sürümde gerçekten çalışanlar
+- Discord OAuth2 giriş yönlendirmesi (`/api/auth/discord/login`)
+- OAuth callback ve `state` doğrulaması (`/api/auth/discord/callback`)
+- Şifrelenmiş, HttpOnly, Secure oturum çerezi
+- Oturum bilgisi (`/api/auth/me`)
+- Kullanıcının yönetebildiği sunucuları listeleme (`/api/discord/guilds`)
+- Oturum kapatma (`/api/auth/logout`)
+- Dashboard ve sol menüde gerçek sunucu listesini gösterme
 
-## Önemli: canlı entegrasyon henüz kurulmadı
-Bu statik frontend Discord'a giriş yapmaz, gerçek sunucu/kanal/üye verisi çekmez, moderasyon API çağrısı yapmaz ve ses oynatmaz. Arayüzdeki yerel taslaklar Discord'da bot oluşturmaz. Bunların canlı olması için güvenli backend, Discord Developer Portal uygulaması, OAuth2, bot uygulamaları ve çalışan bot worker'ı gerekir.
+## 1. GitHub'a yükleme
+ZIP'i bilgisayarında aç. İçindeki `index.html`, `api` klasörü, `vercel.json`, `.env.example`, `README.md` ve `INTEGRATION-ROADMAP.md` dosyalarını GitHub deposunun kök dizinine yükle; `index.html` dosyasının üzerine yaz. ZIP dosyasını doğrudan yükleme.
 
-## Discord OAuth2 için sonraki teknik kurulum
-1. Discord Developer Portal'da uygulama oluştur.
-2. OAuth2 redirect URI tanımla.
-3. Client ID, Client Secret, bot token ve session secret değerlerini sadece backend ortam değişkenlerinde sakla.
-4. Backend üzerinden OAuth2 authorization-code akışı ve oturum yönetimi kur.
-5. Discord REST API çağrılarını sunucu tarafında yetki kontrolüyle yap.
-6. Bot Gateway ve ses worker'larını Vercel frontend'den ayrı, sürekli çalışan bir servis üzerinde çalıştır.
+## 2. Vercel Environment Variables
+Vercel > discord-console projesi > Settings > Environment Variables bölümünde şu değişkenleri ekle:
 
-## Güvenlik
-- Bot token'ı, Client Secret veya session secret'ı frontend koduna, GitHub deposuna ya da sohbet mesajına koyma.
-- Discord davet URL'si sunucu yönetim yetkisi sağlamaz. Yönetim için OAuth2 kimliği, kullanıcı yetkileri ve bot izinleri gerekir.
-- Voice Insight gizli dinleme yapmaz. Ses kanalında görünür olur; katılımcılar bilgilendirilir ve gerekli onay olmadan kayıt/transkripsiyon başlatılmaz.
+- `DISCORD_CLIENT_ID`: Developer Portal'daki Client ID
+- `DISCORD_CLIENT_SECRET`: Developer Portal'daki Client Secret (gizli tut)
+- `DISCORD_REDIRECT_URI`: `https://discord-console-pearl.vercel.app/api/auth/discord/callback`
+- `SESSION_SECRET`: En az 32 karakterlik rastgele gizli değer
 
-## Vercel'e yükleme
-`index.html` ve `README.md` dosyalarını GitHub deposunun kök dizinine yükleyip commit et. Vercel GitHub bağlantısı otomatik deployment başlatır.
+`SESSION_SECRET` üretmek için terminalde `openssl rand -base64 48` kullanabilirsin. Bu değerleri HTML'e, GitHub'a veya sohbete yazma.
+
+Environment Variables kaydedildikten sonra yeniden deployment yap (Deployments > son deployment > Redeploy) veya GitHub'a yeni commit gönder.
+
+## 3. Discord Developer Portal
+OAuth2 > General > Redirects bölümüne şu adresi birebir ekle:
+
+`https://discord-console-pearl.vercel.app/api/auth/discord/callback`
+
+Scope olarak `identify` ve `guilds` seçilir. Herkese Açık İstemci kapalı kalır. Client Secret resetlenmez; sadece Vercel Environment Variables'a girilir.
+
+## 4. Test
+Siteyi açıp "Discord hesabını bağla" butonuna tıkla. Discord izin ekranında onay ver. Geri döndüğünde kullanıcı profilin ve yönetme yetkisi bulunan sunucuların görünmelidir.
+
+## Sınırlar
+Bu OAuth2 paketi kullanıcı kimliğini ve yönetilebilir sunucu listesini getirir. Henüz kanalları/üyeleri düzenlemez, mesaj silmez, moderasyon yapmaz ve bot eklemez. Bu işlemler için ayrı bot uygulaması, botun sunucuya eklenmesi, bot izinleri, backend API uçları ve yetki denetimleri gerekir.
+
+Bot token'ı, Client Secret veya SESSION_SECRET hiçbir zaman GitHub deposuna ya da frontend'e konmaz.

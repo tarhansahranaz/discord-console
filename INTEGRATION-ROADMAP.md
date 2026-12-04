@@ -1,10 +1,18 @@
 # Canlı entegrasyon yol haritası
 
-- Frontend: Vercel (bu paket).
-- API backend: OAuth2 callback, secure session cookie, guild/member/channel/role endpoints, permission checks, audit logs.
-- Bot worker: Discord Gateway, slash commands, interaction handlers, moderation automations.
-- Melody worker: Discord voice connection, queue state shared through database/pub-sub, provider adapters. Spotify URL metadata/lookup is not equivalent to Spotify audio playback; playback source must be separately licensed and supported.
-- Voice Insight: visible bot identity, explicit participant notice/consent, no covert capture, configurable retention/deletion.
-- Persistence: PostgreSQL; secrets in hosting environment variables.
+## Bu sürüm
+- OAuth2 Authorization Code flow (`identify guilds`)
+- OAuth state doğrulaması
+- AES-256-GCM ile şifrelenmiş HttpOnly oturum çerezi
+- Discord kullanıcısı ve yönetilebilir sunucu listesini alma
+- Vercel serverless API
 
-Vercel serverless functions are not a replacement for a persistent Discord Gateway/voice worker. Keep the web frontend and long-running bot processes separately deployed.
+## Sonraki aşamalar
+- Sunucu seçimi ve botun sunucuya davet edilmesi
+- Bot tabanlı kanal, rol, üye ve moderasyon API'leri
+- Yetki kontrolü ve denetim kayıtları
+- PostgreSQL ile kalıcı ayarlar ve işlem geçmişi
+- Melody için sürekli çalışan Discord Gateway/voice worker ve paylaşılan kuyruk
+- Voice Insight: görünür bot, katılımcı bilgilendirmesi ve açık onay
+
+Vercel serverless fonksiyonları sürekli açık Discord Gateway veya ses botu worker'ının yerine geçmez. Uzun çalışan bot süreçleri ayrı bir worker hosting ortamında çalıştırılmalıdır.
